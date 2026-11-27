@@ -1,104 +1,204 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Notes Vault</title>
-  <meta name="description" content="Student notes and PDFs in a liquid glass vault.">
+  <meta name="description" content="BCA Semester 1 subject notes and syllabus PDFs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="day glow-on">
 
-  <div class="orbs" aria-hidden="true"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+  <header class="topbar" id="top">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <span class="brand-glow" aria-hidden="true"></span>
+        <span class="brand">Notes Vault</span>
+      </div>
 
-  <header class="top" id="top">
-    <span class="brand">Notes Vault</span>
-    <div class="topr">
-      <button class="glass round" id="openStudio" type="button" aria-label="Glass and Motion"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
-      <button class="glass round" id="avatar" type="button" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle Day / Night mode" title="Day / Night">
+          <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button class="icon-btn" id="openStudio" type="button" aria-label="Appearance settings" title="Appearance">
+          <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        </button>
+        <button class="icon-btn" id="avatar" type="button" aria-label="Account" title="Account">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
+  <main class="container">
 
-    <!-- 1. HOME -->
+    <!-- 1. HOME (Notebook style) -->
     <section class="view" id="view-home">
-      <p class="over">BCA &middot; Semester 1</p>
-      <h1>Notes</h1>
-      <input class="glass search" id="search" type="search" placeholder="Search" aria-label="Search notes">
-      <div class="bento" id="bento"></div>
-      <div class="listhead"><h2 id="listTitle">All PDFs</h2><button id="clear" type="button" hidden>Show all</button></div>
-      <div class="glass list" id="notes"></div>
-      <p class="empty" id="empty" hidden>No notes match your search.</p>
+      <div class="header-row">
+        <div>
+          <p class="eyebrow">BCA &middot; Semester 1</p>
+          <h1>Notes Vault</h1>
+        </div>
+        <button class="icon-btn" id="searchToggle" type="button" aria-label="Search notes" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+      </div>
+
+      <div class="search-drawer" id="searchDrawer" hidden>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="search" type="search" placeholder="Search subject, syllabus, or topic..." aria-label="Search notes">
+          <button id="clearSearch" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="filter-tabs" id="chips" role="group" aria-label="Filter subjects"></div>
+
+      <!-- Stacked Subject Cards (Notebook list style) -->
+      <div class="stack-list" id="bento"></div>
+
+      <div class="section-bar">
+        <h2 id="listTitle">All PDFs</h2>
+        <button class="link-pill" id="clear" type="button" hidden>Show all</button>
+      </div>
+
+      <!-- Stacked PDF Cards -->
+      <div class="stack-list" id="notes"></div>
+      <p class="empty" id="empty" hidden>No notes match your search or filter.</p>
     </section>
 
     <!-- 2. SUBJECTS -->
     <section class="view" id="view-subjects" hidden>
-      <h2>Subjects &amp; Syllabus</h2>
-      <div id="folders" class="folders"></div>
+      <div class="header-row">
+        <div>
+          <p class="eyebrow">Curriculum</p>
+          <h2>Subjects &amp; Syllabus</h2>
+        </div>
+      </div>
+      <div class="stack-list" id="folders"></div>
     </section>
 
     <!-- 3. STUDIO -->
     <section class="view" id="view-studio" hidden>
-      <h2>Glass &amp; Motion</h2>
-      <div class="glass panel">
-        <h3>Style</h3>
-        <div class="presets" id="presets">
-          <button type="button" data-preset="liquid">Liquid Crystal</button>
-          <button type="button" data-preset="frosted">Frosted Obsidian</button>
-          <button type="button" data-preset="aurora">Prism Aurora</button>
-          <button type="button" data-preset="perf">Performance</button>
+      <div class="header-row">
+        <div>
+          <p class="eyebrow">Customize</p>
+          <h2>Appearance &amp; Glow</h2>
         </div>
-        <h3>Fine tune</h3>
-        <label>Blur <output id="oBlur"></output><input type="range" id="rBlur" min="0" max="40"></label>
-        <label>Glass opacity <output id="oOpacity"></output><input type="range" id="rOpacity" min="2" max="30"></label>
-        <label>Motion speed <output id="oSpeed"></output><input type="range" id="rSpeed" min="50" max="200"></label>
-        <h3>Animation</h3>
-        <label class="row"><span>Floating orbs</span><input type="checkbox" id="tOrbs"></label>
-        <label class="row"><span>Hover lift on cards</span><input type="checkbox" id="tLift"></label>
-        <label class="row"><span>Dock pulse</span><input type="checkbox" id="tPulse"></label>
-        <p class="hint">Saved on this device.</p>
+      </div>
+
+      <div class="card panel">
+        <h3>Mode</h3>
+        <div class="seg-grid" id="modeButtons">
+          <button type="button" data-mode="day">Light Day</button>
+          <button type="button" data-mode="night">Dark Night</button>
+        </div>
+
+        <h3>Glow &amp; Motion</h3>
+        <label class="slider-row">
+          <div class="row-top"><span>Glow intensity</span><output id="oGlow"></output></div>
+          <input type="range" id="rGlow" min="0" max="100">
+        </label>
+        <label class="slider-row">
+          <div class="row-top"><span>Motion speed</span><output id="oSpeed"></output></div>
+          <input type="range" id="rSpeed" min="60" max="180">
+        </label>
+
+        <label class="toggle-row">
+          <span>Card glow effect</span>
+          <input type="checkbox" id="tGlow">
+        </label>
+        <label class="toggle-row">
+          <span>Tap spring feedback</span>
+          <input type="checkbox" id="tSpring">
+        </label>
+        <p class="hint">Saved automatically on this device.</p>
       </div>
     </section>
 
     <!-- 4. ACCOUNT -->
     <section class="view" id="view-account" hidden>
-      <h2>Account</h2>
-      <div class="glass panel center">
-        <div class="appicon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
-        <p id="accStatus">You are signed out.</p>
-        <button class="primary" id="accBtn" type="button">Sign In</button>
+      <div class="header-row">
+        <div>
+          <p class="eyebrow">Access</p>
+          <h2>Account</h2>
+        </div>
+      </div>
+      <div class="card panel center">
+        <div class="appicon lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </div>
+        <p id="accStatus" class="acc-title">You are signed out.</p>
+        <p class="hint">Sign in to preview or download protected PDF notes.</p>
+        <button class="primary-pill" id="accBtn" type="button">Sign In</button>
       </div>
     </section>
 
   </main>
 
-  <!-- Floating dock -->
-  <nav class="dock glass" aria-label="Main">
-    <button type="button" data-view="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-    <button type="button" data-view="subjects" aria-label="Subjects"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Subjects</span></button>
-    <button type="button" data-view="studio" aria-label="Appearance"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Studio</span></button>
-    <button type="button" data-view="account" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Account</span></button>
+  <!-- Bottom Floating Bar (Notebook style) -->
+  <nav class="bottom-bar" aria-label="Main navigation">
+    <div class="bottom-inner">
+      <button class="nav-item" type="button" data-view="home" aria-label="Home">
+        <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" type="button" data-view="subjects" aria-label="Subjects">
+        <svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Subjects</span>
+      </button>
+      <button class="nav-item" type="button" data-view="studio" aria-label="Studio">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/></svg>
+        <span>Studio</span>
+      </button>
+      <button class="cta-pill" type="button" data-view="account" id="dockAccountBtn">
+        <span>+ Account</span>
+      </button>
+    </div>
   </nav>
 
-  <!-- Sign in modal -->
+  <!-- Sign-in Modal -->
   <div class="overlay" id="overlay" hidden>
-    <div class="glass modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-      <button class="x" id="mClose" type="button" aria-label="Close">&times;</button>
-      <h3 id="mTitle">Sign in to download</h3>
-      <p class="hint">Free sign-in is required to download PDFs.</p>
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="close-x" id="mClose" type="button" aria-label="Close modal">&times;</button>
+      <h3 id="mTitle">Sign in to Notes Vault</h3>
+      <p class="hint">Free sign-in is required to view or download PDFs.</p>
       <form id="authForm">
-        <input class="glass field" type="email" id="aEmail" placeholder="Email" required autocomplete="email">
-        <input class="glass field" type="password" id="aPass" placeholder="Password (6+ characters)" minlength="6" required autocomplete="current-password">
-        <button class="primary" type="submit">Sign In</button>
-        <button class="glass alt" id="mSignup" type="button">Create account</button>
-        <button class="linkbtn" id="mMagic" type="button">Email me a magic link instead</button>
+        <input class="input-field" type="email" id="aEmail" placeholder="Email address" required autocomplete="email">
+        <input class="input-field" type="password" id="aPass" placeholder="Password (6+ characters)" minlength="6" required autocomplete="current-password">
+        <button class="primary-pill full" type="submit">Sign In</button>
+        <button class="ghost-btn full" id="mSignup" type="button">Create account</button>
+        <button class="link-btn" id="mMagic" type="button">Send magic login link</button>
       </form>
-      <p class="hint" id="authMsg" role="status"></p>
+      <p class="hint status-msg" id="authMsg" role="status"></p>
     </div>
   </div>
 
-  <div class="toast glass" id="toast" role="status" hidden></div>
+  <!-- PDF Preview Modal -->
+  <div class="overlay" id="previewOverlay" hidden>
+    <div class="card preview-modal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+      <div class="preview-top">
+        <div>
+          <h3 id="pTitle">PDF Preview</h3>
+          <p class="hint" id="pMeta"></p>
+        </div>
+        <div class="preview-btns">
+          <a class="primary-pill sm" id="pDownloadLink" download rel="noopener">Download</a>
+          <button class="close-x inline-x" id="pClose" type="button" aria-label="Close preview">&times;</button>
+        </div>
+      </div>
+      <div class="preview-frame-wrap">
+        <iframe id="pFrame" title="PDF Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast card" id="toast" role="status" hidden></div>
 
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
