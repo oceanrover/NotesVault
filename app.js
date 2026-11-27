@@ -1,9 +1,4 @@
-/* ===================================================
-   STEP 1: PASTE YOUR NotesVault SUPABASE DETAILS HERE
-   =================================================== */
-const SUPABASE_URL = "https://yznwqudoqdqzfdilkheo.supabase.co";            // like https://abcd.supabase.co
-const SUPABASE_ANON_KEY = "sb_publishable_0ADOfjTso9wXX-Ru4Ios8w_-1W8sKMP";   // publishable/anon key only, never the secret key
-/* =================================================== */
+// Supabase URL and key are in config.js (loaded before this file).
 
 /* Notes Vault - Stage 2: real Supabase login.
    PDF storage and signed download links come in Stage 3. */
@@ -28,7 +23,7 @@ const NOTES = [
   { id: 5, title: "Indian Knowledge System",      subject: "Indian Knowledge System",      desc: "Syllabus", pages: 4, size: "350 KB", file_path: "iks/syllabus.pdf" },
   { id: 6, title: "Environmental Study",          subject: "Environmental Study",          desc: "Syllabus", pages: 4, size: "340 KB", file_path: "evs/syllabus.pdf" }
 ];
-const subj = (n) => SUBJECTS.find((s) => s.name === n);
+const subj = (n) => SUBJECTS.find((s) => s.name === n) || SUBJECTS[0];
 
 // ---------- State ----------
 let filter = "All";
@@ -80,7 +75,7 @@ function renderNotes() {
   $("#notes").innerHTML = list.map((n) => {
     const s = subj(n.subject);
     return `<div class="nrow"><span class="doc" style="--tint:${s.tint}"><b>PDF</b></span>
-      <div class="rt"><h4>${n.title}</h4><p>${n.desc} &middot; ${n.pages} pages &middot; ${n.size}</p></div>
+      <div class="rt"><h4>${n.title}</h4><p>${[n.desc, n.pages ? n.pages + " pages" : "", n.size].filter(Boolean).join(" \u00b7 ")}</p></div>
       <button type="button" class="dl" data-id="${n.id}" aria-label="Download ${n.title}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button></div>`;
   }).join("");
   $("#notes").hidden = list.length === 0;
@@ -146,10 +141,17 @@ $("#accBtn").addEventListener("click", async () => {
 });
 
 // ---------- Download gate ----------
-function requestDownload(note) {
-  if (!getUser()) { pending = note; openModal(); return; }
-  // Stage 3: createSignedUrl(note.file_path, 60) from the private bucket goes here.
-  toast('Demo: "' + note.title + '" would download now');
+async function requestDownload(note) {
+  if (!sb) { toast("Add your Supabase details in config.js"); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { pending = note; openModal(); return; }   // not signed in: ask to sign in first
+  toast("Preparing download...");
+  // 60-second private link from the notes-pdfs bucket
+  const { data, error } = await sb.storage.from("notes-pdfs").createSignedUrl(note.file_path, 60, { download: note.title + ".pdf" });
+  if (error || !data) { toast("PDF not found. Upload " + note.file_path); return; }
+  const a = document.createElement("a");
+  a.href = data.signedUrl; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 // ---------- Modal ----------
@@ -228,6 +230,23 @@ $$("#presets button").forEach((x) => x.addEventListener("click", () => {
   $("#" + id).addEventListener("change", (e) => { S[key] = e.target.checked; applySettings(); })
 );
 
+// ---------- Load the notes list from Supabase (falls back to the sample list) ----------
+async function loadNotes() {
+  if (!sb) return;
+  const { data, error } = await sb.from("notes").select("*").order("id");
+  if (error || !data || !data.length) return;
+  NOTES.splice(0, NOTES.length, ...data.map((r) => ({
+    id: r.id, title: r.title, subject: r.subject, desc: r.description || "Syllabus",
+    pages: r.pages, size: r.size, file_path: r.file_path
+  })));
+  renderChips(); renderNotes(); renderFolders();
+}
+
+/* Database setup (already run in the SQL Editor):
+   notes table + RLS "select" policy for everyone (list is public),
+   private bucket "notes-pdfs", storage policy: only role "authenticated" can read. */
+
 // ---------- Start ----------
 renderShowcase(); renderChips(); renderNotes(); renderFolders(); renderAccount(); applySettings();
 showView("home");
+loadNotes();
