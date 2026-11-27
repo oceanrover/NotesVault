@@ -89,15 +89,19 @@
       <p class="hint">Free sign-in is required to download PDFs.</p>
       <form id="authForm">
         <input class="glass field" type="email" id="aEmail" placeholder="Email" required autocomplete="email">
-        <input class="glass field" type="password" id="aPass" placeholder="Password" minlength="6" autocomplete="current-password">
-        <button class="primary" type="submit">Continue</button>
+        <input class="glass field" type="password" id="aPass" placeholder="Password (6+ characters)" minlength="6" required autocomplete="current-password">
+        <button class="primary" type="submit">Sign In</button>
+        <button class="glass alt" id="mSignup" type="button">Create account</button>
+        <button class="linkbtn" id="mMagic" type="button">Email me a magic link instead</button>
       </form>
-      <p class="hint">Demo mode: real Supabase login is added in the next stage.</p>
+      <p class="hint" id="authMsg" role="status"></p>
     </div>
   </div>
 
   <div class="toast glass" id="toast" role="status" hidden></div>
 
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
