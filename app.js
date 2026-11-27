@@ -1,8 +1,8 @@
 /* ===================================================
    STEP 1: PASTE YOUR NotesVault SUPABASE DETAILS HERE
    =================================================== */
-const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";            // like https://abcd.supabase.co
-const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";   // publishable/anon key only, never the secret key
+const SUPABASE_URL = "https://yznwqudoqdqzfdilkheo.supabase.co";            // like https://abcd.supabase.co
+const SUPABASE_ANON_KEY = "sb_publishable_0ADOfjTso9wXX-Ru4Ios8w_-1W8sKMP";   // publishable/anon key only, never the secret key
 /* =================================================== */
 
 /* Notes Vault - Stage 2: real Supabase login.
