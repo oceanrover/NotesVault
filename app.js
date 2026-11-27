@@ -1,5 +1,12 @@
-/* Notes Vault - Stage 1 (UI only, mock data).
-   Supabase login and PDF storage are added in Stage 2 and 3. */
+/* ===================================================
+   STEP 1: PASTE YOUR NotesVault SUPABASE DETAILS HERE
+   =================================================== */
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";            // like https://abcd.supabase.co
+const SUPABASE_ANON_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";   // publishable/anon key only, never the secret key
+/* =================================================== */
+
+/* Notes Vault - Stage 2: real Supabase login.
+   PDF storage and signed download links come in Stage 3. */
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -104,16 +111,37 @@ function renderFolders() {
   );
 }
 
-// ---------- Account (mock session; Stage 2 swaps this for Supabase) ----------
-const getUser = () => localStorage.getItem("nv_user");
+// ---------- Supabase login ----------
+
+const configured = !SUPABASE_ANON_KEY.startsWith("PASTE") && !SUPABASE_URL.startsWith("PASTE");
+const sb = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const pageUrl = location.origin + location.pathname; // where email links bring the user back
+
+let currentUser = null;
+const getUser = () => currentUser;
+
 function renderAccount() {
   const u = getUser();
   $("#accStatus").textContent = u ? "Signed in as " + u : "You are signed out.";
   $("#accBtn").textContent = u ? "Sign Out" : "Sign In";
   $("#avatar").classList.toggle("on", !!u);
 }
-$("#accBtn").addEventListener("click", () => {
-  if (getUser()) { localStorage.removeItem("nv_user"); renderAccount(); toast("Signed out"); }
+const authMsg = (t) => ($("#authMsg").textContent = t);
+
+if (sb) {
+  sb.auth.getSession().then(({ data }) => { currentUser = data.session ? data.session.user.email : null; renderAccount(); });
+  sb.auth.onAuthStateChange((event, session) => {
+    currentUser = session ? session.user.email : null;
+    renderAccount();
+    if (event === "SIGNED_IN") {
+      closeModal();
+      if (pending) { const n = pending; pending = null; requestDownload(n); }
+    }
+  });
+}
+
+$("#accBtn").addEventListener("click", async () => {
+  if (getUser()) { await sb.auth.signOut(); toast("Signed out"); }
   else openModal();
 });
 
@@ -130,11 +158,28 @@ function closeModal() { $("#overlay").hidden = true; }
 $("#mClose").addEventListener("click", closeModal);
 $("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-$("#authForm").addEventListener("submit", (e) => {
+const creds = () => ({ email: $("#aEmail").value.trim(), password: $("#aPass").value });
+const needKey = () => { if (!sb) { authMsg("Paste your Supabase key in app.js first."); return true; } return false; };
+
+$("#authForm").addEventListener("submit", async (e) => {      // Sign in
   e.preventDefault();
-  localStorage.setItem("nv_user", $("#aEmail").value.trim());
-  closeModal(); renderAccount(); toast("Signed in");
-  if (pending) { const n = pending; pending = null; requestDownload(n); }
+  if (needKey()) return;
+  authMsg("Signing in...");
+  const { error } = await sb.auth.signInWithPassword(creds());
+  authMsg(error ? error.message : "");
+});
+$("#mSignup").addEventListener("click", async () => {         // Create account
+  if (needKey() || !$("#authForm").reportValidity()) return;
+  authMsg("Creating account...");
+  const { data, error } = await sb.auth.signUp({ ...creds(), options: { emailRedirectTo: pageUrl } });
+  if (error) authMsg(error.message);
+  else authMsg(data.session ? "" : "Check your email to confirm your account.");
+});
+$("#mMagic").addEventListener("click", async () => {          // Magic link
+  if (needKey() || !$("#aEmail").reportValidity()) return;
+  authMsg("Sending link...");
+  const { error } = await sb.auth.signInWithOtp({ email: $("#aEmail").value.trim(), options: { emailRedirectTo: pageUrl } });
+  authMsg(error ? error.message : "Magic link sent. Check your email.");
 });
 
 // ---------- Toast ----------
