@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,10 +7,23 @@
   <meta name="description" content="BCA Semester 1 subject notes and syllabus PDFs.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="day glow-on">
+<body class="day glow-on spring-on">
+
+  <!-- Starting Intro Animation -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <div class="splash-mark">
+        <span class="splash-pulse"></span>
+        <svg viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h5"/></svg>
+      </div>
+      <div class="splash-title">Notes Vault</div>
+      <div class="splash-sub">BCA &middot; Semester 1</div>
+      <div class="splash-bar"><span></span></div>
+    </div>
+  </div>
 
   <header class="topbar" id="top">
     <div class="topbar-inner">
@@ -22,7 +34,7 @@
 
       <div class="topbar-actions">
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle Day / Night mode" title="Day / Night">
-          <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
         <button class="icon-btn" id="openStudio" type="button" aria-label="Appearance settings" title="Appearance">
           <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
@@ -36,18 +48,19 @@
 
   <main class="container">
 
-    <!-- 1. HOME (Notebook style) -->
+    <!-- 1. REDESIGNED HOMESCREEN -->
     <section class="view" id="view-home">
-      <div class="header-row">
+      <div class="home-top">
         <div>
           <p class="eyebrow">BCA &middot; Semester 1</p>
           <h1>Notes Vault</h1>
         </div>
-        <button class="icon-btn" id="searchToggle" type="button" aria-label="Search notes" aria-expanded="false">
+        <button class="icon-btn" id="searchToggle" type="button" aria-label="Search notes" aria-expanded="false" title="Search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>
       </div>
 
+      <!-- Expandable Search Bar -->
       <div class="search-drawer" id="searchDrawer" hidden>
         <div class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -56,18 +69,33 @@
         </div>
       </div>
 
+      <!-- Spotlight Summary Banner -->
+      <div class="card spotlight-card">
+        <div class="spotlight-main">
+          <div class="spotlight-stat" id="spotCount">6</div>
+          <div>
+            <div class="spotlight-title">Study PDFs Ready</div>
+            <div class="spotlight-desc" id="spotStatus">Sign in once to preview &amp; download</div>
+          </div>
+        </div>
+        <button type="button" class="spotlight-action" id="spotAuthBtn">Sign In</button>
+      </div>
+
       <!-- Filter Pills -->
       <div class="filter-tabs" id="chips" role="group" aria-label="Filter subjects"></div>
 
-      <!-- Stacked Subject Cards (Notebook list style) -->
-      <div class="stack-list" id="bento"></div>
+      <!-- Subject Bento Grid -->
+      <div class="section-bar">
+        <h2>Subjects</h2>
+        <span class="section-meta" id="subjectMeta">6 subjects</span>
+      </div>
+      <div class="bento-grid" id="bento"></div>
 
+      <!-- PDF Notes List -->
       <div class="section-bar">
         <h2 id="listTitle">All PDFs</h2>
         <button class="link-pill" id="clear" type="button" hidden>Show all</button>
       </div>
-
-      <!-- Stacked PDF Cards -->
       <div class="stack-list" id="notes"></div>
       <p class="empty" id="empty" hidden>No notes match your search or filter.</p>
     </section>
@@ -117,6 +145,7 @@
           <span>Tap spring feedback</span>
           <input type="checkbox" id="tSpring">
         </label>
+        <button type="button" class="ghost-btn full replay-btn" id="replaySplash">Replay Intro Animation</button>
         <p class="hint">Saved automatically on this device.</p>
       </div>
     </section>
@@ -141,7 +170,7 @@
 
   </main>
 
-  <!-- Bottom Floating Bar (Notebook style) -->
+  <!-- Bottom Floating Navigation Bar -->
   <nav class="bottom-bar" aria-label="Main navigation">
     <div class="bottom-inner">
       <button class="nav-item" type="button" data-view="home" aria-label="Home">
@@ -157,7 +186,7 @@
         <span>Studio</span>
       </button>
       <button class="cta-pill" type="button" data-view="account" id="dockAccountBtn">
-        <span>+ Account</span>
+        <span>+ Sign In</span>
       </button>
     </div>
   </nav>
@@ -204,4 +233,5 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="app.js"></script>
 </body>
-</html>
+      </html>
+        
