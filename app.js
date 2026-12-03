@@ -574,4 +574,6 @@ renderAccount();
 showView("home");
 runSplash(820);
 loadNotes();
-                              
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}                              
