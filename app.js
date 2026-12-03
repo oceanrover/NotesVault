@@ -31,6 +31,33 @@ let filter = "All";
 let query = "";
 let pendingAction = null;
 
+// ---------- Starting Intro Animation ----------
+let splashTimer;
+function runSplash(duration = 820) {
+  const el = $("#splash");
+  if (!el) return;
+  clearTimeout(splashTimer);
+  el.hidden = false;
+  el.classList.remove("hide");
+
+  const inner = el.querySelector(".splash-inner");
+  const bar = el.querySelector(".splash-bar span");
+  const ring = el.querySelector(".splash-pulse");
+  [inner, bar, ring].forEach((node) => {
+    if (!node) return;
+    node.style.animation = "none";
+    void node.offsetWidth;
+    node.style.animation = "";
+  });
+
+  splashTimer = setTimeout(() => {
+    el.classList.add("hide");
+    setTimeout(() => {
+      if (el.classList.contains("hide")) el.hidden = true;
+    }, 380);
+  }, duration);
+}
+
 // ---------- Navigation ----------
 function showView(name) {
   $$(".view").forEach((v) => {
@@ -85,7 +112,21 @@ $("#clearSearch").addEventListener("click", () => {
   renderNotes();
 });
 
-// ---------- Renderers ----------
+// ---------- Homescreen & View Renderers ----------
+function renderSpotlight() {
+  $("#spotCount").textContent = String(NOTES.length);
+  $("#subjectMeta").textContent = `${SUBJECTS.length} subjects`;
+  $("#spotStatus").textContent = currentUser
+    ? `Signed in as ${currentUser}`
+    : "Sign in once to preview & download";
+  $("#spotAuthBtn").textContent = currentUser ? "Account" : "Sign In";
+}
+
+$("#spotAuthBtn").addEventListener("click", () => {
+  if (currentUser) showView("account");
+  else openModal();
+});
+
 function renderChips() {
   const pills = [
     `<button type="button" class="tab-pill" data-f="All" aria-pressed="${filter === "All"}">All</button>`,
@@ -99,40 +140,36 @@ function renderChips() {
     btn.addEventListener("click", () => {
       filter = btn.dataset.f;
       renderChips();
-      renderSubjectsStack();
+      renderBento();
       renderNotes();
     });
   });
 }
 
-function renderSubjectsStack() {
+function renderBento() {
   $("#bento").innerHTML = SUBJECTS.map((s) => {
     const count = NOTES.filter((n) => n.subject === s.name).length;
     const isSelected = filter === s.name;
     return `
-      <button type="button" class="card nb-card ${isSelected ? "selected" : ""}" data-f="${esc(s.name)}" aria-pressed="${isSelected}" style="--card-glow:${s.tint}44">
-        <div class="nb-left">
+      <button type="button" class="card bento-card ${isSelected ? "selected" : ""}" data-f="${esc(s.name)}" aria-pressed="${isSelected}" style="--tint:${s.tint};--card-glow:${s.tint}45">
+        <div class="bento-top">
           <span class="nb-icon" style="--tint:${s.tint}">
             <svg viewBox="0 0 24 24"><path d="${s.icon}"/></svg>
           </span>
-          <div class="nb-info">
-            <div class="nb-title">${esc(s.name)}</div>
-            <div class="nb-sub">${count} PDF${count === 1 ? "" : "s"} &middot; ${esc(s.tag)}</div>
-          </div>
+          <span class="bento-tag" style="--tint:${s.tint}">${esc(s.tag)}</span>
         </div>
-        <div class="nb-right">
-          <span class="action-circle" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-          </span>
+        <div>
+          <div class="bento-title">${esc(s.name)}</div>
+          <div class="bento-sub">${count} PDF${count === 1 ? "" : "s"}</div>
         </div>
       </button>`;
   }).join("");
 
-  $$("#bento .nb-card").forEach((btn) => {
+  $$("#bento .bento-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       filter = filter === btn.dataset.f ? "All" : btn.dataset.f;
       renderChips();
-      renderSubjectsStack();
+      renderBento();
       renderNotes();
       $("#notes").scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
@@ -151,7 +188,7 @@ function renderNotes() {
     const s = subj(n.subject);
     const meta = [n.desc, n.pages ? `${n.pages} pages` : "", n.size].filter(Boolean).join(" · ");
     return `
-      <div class="card nb-card" style="--card-glow:${s.tint}38">
+      <div class="card nb-card" style="--card-glow:${s.tint}3a">
         <div class="nb-left">
           <span class="nb-icon pdf-badge" style="--tint:${s.tint}"><b>PDF</b></span>
           <div class="nb-info">
@@ -193,7 +230,7 @@ function renderNotes() {
 $("#clear").addEventListener("click", () => {
   filter = "All";
   renderChips();
-  renderSubjectsStack();
+  renderBento();
   renderNotes();
 });
 
@@ -202,7 +239,7 @@ function renderFolders() {
     const items = NOTES.filter((n) => n.subject === s.name);
     const summary = items.length ? items.map((n) => n.desc).join(", ") : "No notes yet";
     return `
-      <button type="button" class="card nb-card" data-s="${esc(s.name)}" style="--card-glow:${s.tint}38">
+      <button type="button" class="card nb-card" data-s="${esc(s.name)}" style="--card-glow:${s.tint}3a">
         <div class="nb-left">
           <span class="nb-icon" style="--tint:${s.tint}">
             <svg viewBox="0 0 24 24"><path d="${s.icon}"/></svg>
@@ -224,7 +261,7 @@ function renderFolders() {
     btn.addEventListener("click", () => {
       filter = btn.dataset.s;
       renderChips();
-      renderSubjectsStack();
+      renderBento();
       renderNotes();
       showView("home");
     });
@@ -251,6 +288,7 @@ function renderAccount() {
   $("#accBtn").textContent = currentUser ? "Sign Out" : "Sign In";
   $("#dockAccountBtn span").textContent = currentUser ? "Account" : "+ Sign In";
   $("#avatar").classList.toggle("on", Boolean(currentUser));
+  renderSpotlight();
 }
 
 const authMsg = (msg) => {
@@ -430,7 +468,7 @@ function toast(msg) {
 // ---------- Mode, Glow & Motion Settings ----------
 const DEFAULTS = {
   mode: "day",
-  glowAmount: 65,
+  glowAmount: 60,
   speed: 100,
   glowEnabled: true,
   springEnabled: true
@@ -438,7 +476,7 @@ const DEFAULTS = {
 
 let S = { ...DEFAULTS };
 try {
-  S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("nv_day_settings")) };
+  S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("nv_home_settings")) };
 } catch (_) {}
 
 function applySettings() {
@@ -463,7 +501,7 @@ function applySettings() {
   });
 
   try {
-    localStorage.setItem("nv_day_settings", JSON.stringify(S));
+    localStorage.setItem("nv_home_settings", JSON.stringify(S));
   } catch (_) {}
 }
 
@@ -499,6 +537,10 @@ $("#tSpring").addEventListener("change", (e) => {
   applySettings();
 });
 
+$("#replaySplash").addEventListener("click", () => {
+  runSplash(820);
+});
+
 // ---------- Load Notes from Supabase ----------
 async function loadNotes() {
   if (!sb) return;
@@ -515,8 +557,9 @@ async function loadNotes() {
     file_path: r.file_path
   })));
 
+  renderSpotlight();
   renderChips();
-  renderSubjectsStack();
+  renderBento();
   renderNotes();
   renderFolders();
 }
@@ -524,9 +567,11 @@ async function loadNotes() {
 // ---------- Init ----------
 applySettings();
 renderChips();
-renderSubjectsStack();
+renderBento();
 renderNotes();
 renderFolders();
 renderAccount();
 showView("home");
+runSplash(820);
 loadNotes();
+                              
